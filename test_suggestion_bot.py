@@ -22,18 +22,18 @@ from pathlib import Path
 
 from dynaconf import Dynaconf
 
-from kinobot.discord.request_suggestions import (
+from aireqs.request_suggestions import (
     ReactionConfiguration,
     SendDialogueSuggestions,
     SuggestionMessage,
     JSONSuggestionTracker,
     KinobotRequestExecutor,
 )
-from kinobot.misc.request_creator import (
+from aireqs.request_creator import (
     DialogueRequestModel,
     create_dialogue_request_service,
 )
-from kinobot.misc.rest_client import KinobotAPIClientFactory
+from aireqs.rest_client import KinobotAPIClientFactory
 
 
 def setup_logging(level: str) -> None:
@@ -158,6 +158,7 @@ class BasicApprovalScenario(TestScenario):
         
         # Simulate positive reactions (reach threshold)
         approval_threshold = reaction_config.approval_threshold
+        result = None
         for i in range(approval_threshold):
             self.logger.info(f"Adding positive reaction {i + 1}/{approval_threshold}")
             result = await use_case.process_reaction(message_id, reaction_config.positive_emoji, True)
@@ -293,6 +294,7 @@ class NegativeReactionsScenario(TestScenario):
         
         # Add positive reactions (should still approve)
         self.logger.info("Adding 3 positive reactions")
+        result = None
         for i in range(3):
             result = await use_case.process_reaction(message_id, reaction_config.positive_emoji, True)
         
@@ -445,8 +447,8 @@ async def run_all_tests(config_path: Path):
     logger.info("TESTING SUGGESTION BOT USE CASE LOGIC (NO DISCORD)")
     logger.info("=" * 80)
     
-    # Loa configuration with Dynaconf
-    settings = Dynaconf(
+    # Load configuration with Dynaconf
+    settings = Dyna conf(
         settings_files=[str(config_path)],
         environments=False,
     )

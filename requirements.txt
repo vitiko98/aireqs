@@ -1,0 +1,17 @@
+# Core dependencies
+pydantic>=2.0.0
+dynaconf>=3.2.0
+requests>=2.31.0
+
+# Discord integration
+discord.py>=2.3.0
+
+# API clients
+openai>=1.0.0
+
+# Google Cloud (for image moderation)
+google-cloud-vision>=3.4.0
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
