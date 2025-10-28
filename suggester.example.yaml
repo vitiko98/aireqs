@@ -1,0 +1,117 @@
+# Discord Dialogue Suggestion Bot Configuration
+# Copy this file to suggester.yaml and fill in your actual values
+
+# Discord Bot Settings
+discord:
+  # Your Discord bot token from https://discord.com/developers/applications
+  bot_token: "YOUR_DISCORD_BOT_TOKEN_HERE"
+  
+  # The Discord channel ID where suggestions will be posted
+  # Right-click a channel in Discord (with Developer Mode enabled) and select "Copy ID"
+  channel_id: 1234567890123456789
+  
+  # User ID for creating Kinobot requests when suggestions are approved
+  user_id: "discord-bot-user-id"
+  
+  # Username to display when creating Kinobot requests
+  username: "suggestioner"
+
+# API Keys and Endpoints
+api:
+  # DeepSeek API key for dialogue generation
+  deepseek_api_key: "YOUR_DEEPSEEK_API_KEY_HERE"
+  
+  # Kinobot API configuration
+  kinobot_base_url: "https://kinobot.xyz"
+  kinobot_api_key: "YOUR_KINOBOT_API_KEY_HERE"
+  
+  # TMDB API key for movie metadata
+  tmdb_api_key: "YOUR_TMDB_API_KEY_HERE"
+
+# Content Provider Configuration
+content:
+  # TMDB Provider (The Movie Database)
+  tmdb:
+    enabled: true
+  
+  # Radarr Provider (your local movie library)
+  radarr:
+    enabled: false
+    base_url: "http://localhost:7878"
+    api_key: "YOUR_RADARR_API_KEY_HERE"
+    year_range_start: 2000
+    year_range_end: 2024
+
+# Reaction Configuration
+reactions:
+  # Emoji for positive reactions (approval)
+  positive_emoji: "👍"
+  
+  # Emoji for negative reactions (tracking only, doesn't block approval)
+  negative_emoji: "❌"
+  
+  # Number of positive reactions needed to approve a suggestion
+  approval_threshold: 3
+  
+  # List of Discord user IDs that can instantly approve suggestions with positive emoji
+  # Right-click a user in Discord (with Developer Mode enabled) and select "Copy ID"
+  # Leave empty [] to disable instant approval feature
+  instant_approval_user_ids:
+    - "123456789012345678"  # Example: First privileged user
+    - "987654321098765432"  # Example: Second privileged user
+    # Add more user IDs as needed
+  
+  # List of Discord role IDs whose members can instantly approve suggestions
+  # Right-click a role in Server Settings > Roles (with Developer Mode enabled) and select "Copy ID"
+  # Leave empty [] to disable role-based instant approval
+  instant_approval_role_ids:
+    - "111222333444555666"  # Example: Moderator role
+    - "777888999000111222"  # Example: Admin role
+    # Add more role IDs as needed
+  
+  # Emoji for instant approval by privileged users/roles
+  instant_approval_emoji: "✅"
+
+# Timeout Settings
+timeouts:
+  # Hours before a suggestion expires and is removed
+  suggestion_timeout_hours: 72
+  
+  # Minutes between checks for approved suggestions
+  check_interval_minutes: 5
+  
+  # Minutes between cleanup of expired suggestions
+  cleanup_interval_minutes: 60
+  
+  # Seconds to wait between posting multiple suggestion messages
+  message_delay_seconds: 2
+
+# Dialogue Generation Settings
+dialogue:
+  # Maximum number of subtitle lines to consider per dialogue
+  max_subtitle_lines: 7
+  
+  # Number of subtitle lines to process in each chunk
+  chunk_size: 100
+  
+  # Number of dialogue selections to generate per movie
+  selections_per_movie: 5
+
+# File Paths
+paths:
+  # Directory for caching movie data and subtitles
+  cache_dir: "./data/cache"
+  
+  # JSON file for tracking active suggestions
+  tracker_file: "./data/suggestions_tracker.json"
+  
+  # Log file path (optional, leave empty to disable file logging)
+  log_file: "./logs/suggestion_bot.log"
+
+# Logging Configuration
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: "INFO"
+  
+  # Whether to write logs to a file
+  log_to_file: true

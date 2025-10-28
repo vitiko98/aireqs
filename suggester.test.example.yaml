@@ -1,0 +1,64 @@
+# Test Configuration for Discord Dialogue Suggestion Bot
+# This configuration is used by test_suggestion_bot.py
+# Copy this file to suggester.test.yaml and fill in your actual test API keys
+
+# Discord Bot Settings (not used in tests, but required by config structure)
+discord:
+  bot_token: "test_token_not_used"
+  channel_id: 1234567890123456789
+  user_id: "test-user-id"
+  username: "test bot"
+
+# API Keys - REPLACE WITH YOUR ACTUAL TEST KEYS
+api:
+  deepseek_api_key: "YOUR_DEEPSEEK_API_KEY_HERE"
+  kinobot_base_url: "http://localhost:16048"
+  kinobot_api_key: "YOUR_KINOBOT_API_KEY_HERE"
+  tmdb_api_key: "YOUR_TMDB_API_KEY_HERE"
+
+# Content Provider Configuration
+content:
+  tmdb:
+    enabled: true
+  radarr:
+    enabled: false
+    base_url: "http://localhost:7878"
+    api_key: "YOUR_RADARR_API_KEY_HERE"
+    year_range_start: 2000
+    year_range_end: 2024
+
+# Reaction Configuration
+reactions:
+  positive_emoji: "👍"
+  negative_emoji: "❌"
+  approval_threshold: 3
+  instant_approval_user_ids: []
+  instant_approval_role_ids: []
+  instant_approval_emoji: "✅"
+
+# Timeout Settings (shorter for testing)
+timeouts:
+  # 3 hours for testing expiration
+  suggestion_timeout_hours: 3
+  
+  # Faster intervals for testing
+  check_interval_minutes: 1
+  cleanup_interval_minutes: 5
+  message_delay_seconds: 0.5
+
+# Dialogue Generation Settings
+dialogue:
+  max_subtitle_lines: 5
+  chunk_size: 100
+  selections_per_movie: 3
+
+# File Paths (test-specific directories)
+paths:
+  cache_dir: "./test_data/cache"
+  tracker_file: "./test_data/test_tracker.json"
+  log_file: ""  # Empty to disable file logging in tests
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  log_to_file: false

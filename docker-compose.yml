@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  aireqs-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: aireqs-bot:latest
+    container_name: aireqs-bot
+    restart: unless-stopped
+    
+    # Mount configuration and data directories
+    volumes:
+      - ./suggester.yaml:/app/suggester.yaml:ro
+      - ./data:/app/data
+      - ./logs:/app/logs
+    
+    # Environment variables (can override settings)
+    environment:
+      - PYTHONUNBUFFERED=1
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Network mode (use bridge by default)
+    networks:
+      - aireqs-network
+
+networks:
+  aireqs-network:
+    driver: bridge

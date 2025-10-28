@@ -28,12 +28,15 @@ from aireqs.request_suggestions import (
     SuggestionMessage,
     JSONSuggestionTracker,
     KinobotRequestExecutor,
+    KinobotRequestApprovalCallback,
 )
 from aireqs.request_creator import (
     DialogueRequestModel,
     create_dialogue_request_service,
+    LoggingAnnouncer,
 )
 from aireqs.rest_client import KinobotAPIClientFactory
+from aireqs.popular_movies import TMDBContentProviderFactory
 
 
 def setup_logging(level: str) -> None:
@@ -68,7 +71,7 @@ def parse_arguments() -> argparse.Namespace:
 
 
 class TestApprovalCallback:
-    """Test implementation that tracks approvals."""
+    """Test implementation that tracks approvals without posting to Discord."""
 
     def __init__(self):
         self.approved_suggestions: list[tuple[SuggestionMessage, list[str]]] = []
@@ -135,9 +138,15 @@ class BasicApprovalScenario(TestScenario):
     ) -> bool:
         self.logger.info("Starting basic approval test...")
         
-        # Get suggestions (this will make real API calls)
-        self.logger.info("Fetching real suggestions from APIs...")
-        suggestions = use_case.get_new_suggestions()
+        # Get suggestions using async streaming
+        self.logger.info("Fetching suggestions from APIs (async streaming mode)...")
+        suggestions = []
+        async for request, command in use_case.get_new_suggestions_streaming_async():
+            self.logger.info(f"Got suggestion from: {request.selection.movie_title}")
+            suggestions.append((request, command))
+            # In real bot, message would be sent here immediately
+            break  # Just need one for this test
+        
         if not suggestions:
             self.logger.error("No suggestions generated")
             return False
@@ -205,7 +214,12 @@ class ReactionRemovalScenario(TestScenario):
     ) -> bool:
         self.logger.info("Starting reaction removal test...")
         
-        suggestions = use_case.get_new_suggestions()
+        # Get suggestions using async streaming
+        suggestions = []
+        async for request, command in use_case.get_new_suggestions_streaming_async():
+            suggestions.append((request, command))
+            break  # Just need one
+        
         if not suggestions:
             self.logger.error("No suggestions generated")
             return False
@@ -270,7 +284,12 @@ class NegativeReactionsScenario(TestScenario):
     ) -> bool:
         self.logger.info("Starting negative reactions test...")
         
-        suggestions = use_case.get_new_suggestions()
+        # Get suggestions using async streaming
+        suggestions = []
+        async for request, command in use_case.get_new_suggestions_streaming_async():
+            suggestions.append((request, command))
+            break  # Just need one
+        
         if not suggestions:
             self.logger.error("No suggestions generated")
             return False
@@ -330,7 +349,12 @@ class ExpirationScenario(TestScenario):
     ) -> bool:
         self.logger.info("Starting expiration test...")
         
-        suggestions = use_case.get_new_suggestions()
+        # Get suggestions using async streaming
+        suggestions = []
+        async for request, command in use_case.get_new_suggestions_streaming_async():
+            suggestions.append((request, command))
+            break  # Just need one
+        
         if not suggestions:
             self.logger.error("No suggestions generated")
             return False
@@ -389,14 +413,18 @@ class DuplicatePreventionScenario(TestScenario):
     ) -> bool:
         self.logger.info("Starting duplicate prevention test...")
         
-        # Get suggestions twice
-        suggestions_1 = use_case.get_new_suggestions()
+        # Get suggestions using async streaming (first batch)
+        suggestions_1 = []
+        async for request, command in use_case.get_new_suggestions_streaming_async():
+            self.logger.info(f"First call: got suggestion from {request.selection.movie_title}")
+            suggestions_1.append((request, command))
+        
         if not suggestions_1:
             self.logger.error("No suggestions generated")
             return False
         
         initial_count = len(suggestions_1)
-        self.logger.info(f"First call: {initial_count} suggestions")
+        self.logger.info(f"First call: {initial_count} suggestions total")
         
         # Mark first one as sent
         request, command = suggestions_1[0]
@@ -411,10 +439,14 @@ class DuplicatePreventionScenario(TestScenario):
             command,
         )
         
-        # Get suggestions again
-        suggestions_2 = use_case.get_new_suggestions()
+        # Get suggestions again using async streaming
+        suggestions_2 = []
+        async for request, command in use_case.get_new_suggestions_streaming_async():
+            self.logger.info(f"Second call: got suggestion from {request.selection.movie_title}")
+            suggestions_2.append((request, command))
+        
         second_count = len(suggestions_2)
-        self.logger.info(f"Second call: {second_count} suggestions")
+        self.logger.info(f"Second call: {second_count} suggestions total")
         
         # Should have one less
         if second_count != initial_count - 1:
@@ -445,10 +477,11 @@ async def run_all_tests(config_path: Path):
     logger = logging.getLogger("TestRunner")
     logger.info("=" * 80)
     logger.info("TESTING SUGGESTION BOT USE CASE LOGIC (NO DISCORD)")
+    logger.info("Using async streaming mode - messages sent after each movie processed")
     logger.info("=" * 80)
     
     # Load configuration with Dynaconf
-    settings = Dyna conf(
+    settings = Dynaconf(
         settings_files=[str(config_path)],
         environments=False,
     )
@@ -467,13 +500,21 @@ async def run_all_tests(config_path: Path):
     cache_dir.mkdir(parents=True, exist_ok=True)
     tracker_file.parent.mkdir(parents=True, exist_ok=True)
     
+    # Create announcer
+    announcer = LoggingAnnouncer()
+    
+    # Create content provider factory
+    content_provider_factory = TMDBContentProviderFactory()
+    
     # Create real dialogue creator using factory
     logger.info("Creating dialogue request service with API clients...")
     dialogue_creator = create_dialogue_request_service(
         deepseek_api_key=settings.api.deepseek_api_key,
         kinobot_base_url=settings.api.kinobot_base_url,
         kinobot_api_key=settings.api.kinobot_api_key,
-        tmdb_api_key=settings.api.tmdb_api_key,
+        content_provider_factory=content_provider_factory,
+        content_api_key=settings.api.tmdb_api_key,
+        announcer=announcer,
         cache_dir=cache_dir,
         max_subtitle_lines=settings.dialogue.max_subtitle_lines,
         chunk_size=settings.dialogue.chunk_size,
@@ -494,7 +535,7 @@ async def run_all_tests(config_path: Path):
         timeout_hours=settings.timeouts.suggestion_timeout_hours,
     )
     
-    # Create callback
+    # Create callback (use test callback instead of Kinobot callback for tests)
     callback = TestApprovalCallback()
     
     # Create reaction config

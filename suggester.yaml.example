@@ -1,0 +1,62 @@
+# Discord Bot Configuration
+discord:
+  bot_token: "YOUR_DISCORD_BOT_TOKEN"
+  channel_id: 123456789012345678  # Channel for posting suggestions
+  user_id: 987654321098765432      # User ID for Kinobot requests
+  username: "mr kino"              # Username for Kinobot requests
+
+# API Keys and Endpoints
+api:
+  deepseek_api_key: "YOUR_DEEPSEEK_API_KEY"
+  kinobot_base_url: "https://kinobot.example.com"
+  kinobot_api_key: "YOUR_KINOBOT_API_KEY"
+  tmdb_api_key: "YOUR_TMDB_API_KEY"
+
+# Content Provider Configuration
+content:
+  # TMDB (The Movie Database)
+  tmdb:
+    enabled: true
+  
+  # Radarr (optional - for local library)
+  radarr:
+    enabled: false
+    base_url: "http://localhost:7878"
+    api_key: "YOUR_RADARR_API_KEY"
+    year_range_start: 2000
+    year_range_end: 2024
+
+# Reaction Configuration
+reactions:
+  positive_emoji: "👍"
+  negative_emoji: "👎"
+  approval_threshold: 3  # Number of positive reactions needed
+  
+  # Instant approval (optional)
+  instant_approval_user_ids: []  # List of user IDs that can instantly approve
+  instant_approval_role_ids: []  # List of role IDs that can instantly approve
+  instant_approval_emoji: "✅"   # Emoji for instant approval
+
+# Timeout Configuration
+timeouts:
+  suggestion_timeout_hours: 24      # How long suggestions stay active
+  check_interval_minutes: 5         # How often to check for new reactions
+  cleanup_interval_minutes: 60      # How often to clean up expired suggestions
+  message_delay_seconds: 2          # Delay between posting messages
+
+# File Paths
+paths:
+  cache_dir: "./cache"
+  tracker_file: "./cache/suggestions_tracker.json"
+  log_file: "./suggestion_bot.log"
+
+# Dialogue Selection Configuration
+dialogue:
+  max_subtitle_lines: 5        # Maximum lines per dialogue selection
+  chunk_size: 150              # Number of subtitle lines per AI processing chunk
+  selections_per_movie: 3      # Number of dialogue selections per movie
+
+# Logging Configuration
+logging:
+  level: "INFO"                # DEBUG, INFO, WARNING, ERROR
+  log_to_file: false           # Whether to log to file
